@@ -3,8 +3,14 @@ uuid = "9811d3ed-8dcd-46fd-bf27-f05151415cae"
 authors = ["Michael Myers"]
 version = "1.0.0-DEV"
 
+[deps]
+Bijections = "e2ed5e7c-b2de-5872-ae92-c73ca462fb04"
+Memoize = "c03570c3-d221-55d1-a50c-7939bbd78826"
+
 [compat]
 julia = "1.6.7"
+Bijections = "0.2"
+Memoize = "0.4"
 
 [extras]
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
