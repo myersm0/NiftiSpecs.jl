@@ -36,11 +36,15 @@ end
 	("Unknown", -1)
 )
 
-@memoize parse_intent(s::String) = get(intent_string_map, s, NiftiIntentUnknown)
+@memoize Base.convert(::Type{NiftiIntent}, s::String) = 
+	get(intent_string_map, s, NiftiIntentUnknown)
 
-parse_intent(code::Integer) = get(intent_code_map, Int32(code), NiftiIntentUnknown)
+@memoize Base.convert(::Type{NiftiIntent}, code::Integer) = 
+	get(intent_code_map, Int32(code), NiftiIntentUnknown)
 
-intent_code(x::NiftiIntent) = intent_code_map(typeof(x))
+Base.convert(::Type{<:Integer}, x::NiftiIntent) = 
+	get(intent_code_map, typeof(x), -1)
+
 
 abstract type BrainStructure end
 
@@ -49,15 +53,14 @@ const brainstructure_map = Bijection{String, DataType}()
 macro define_structures(structs...)
 	exprs = []
 	for st in structs
-		name = st
+		name = Symbol(st)
 		push!(exprs, quote
 			struct $name <: BrainStructure end
 			typeobj = $name
 			push!(
 				brainstructure_map, 
-				"CIFTI_STRUCTURE_" * uppercase(replace($name, r"([a-z])([A-Z])" => s"\1_\2")) => typeobj
+				"CIFTI_STRUCTURE_" * uppercase(replace($st, r"([a-z])([A-Z])" => s"\1_\2")) => typeobj
 			)
-			push!(brainstructure_map, string(typeobj) => typeobj)
 		end)
 	end
 	return esc(Expr(:block, exprs...))
@@ -82,39 +85,86 @@ end
 	("OtherBrainStructure")
 )
 
-@memoize parse_brainstructure(s::String) = get(brainstructure_map, s, BrainStructureOther)
+@memoize Base.convert(::Type{BrainStructure}, s::String) = 
+	get(brainstructure_map, s, OtherBrainStructure)
 
-@memoize parse_datatype(x::Integer) = getindex(Dict(
-	1 => Bool,
-	2 => UInt8,
-	4 => Int16,
-	8 => Int32,
-	16 => Float32,
-	32 => ComplexF32,
-	64 => Float64,
-	256 => Int8,
-	512 => UInt16,
-	768 => UInt32,
-	1024 => Int64,
-	1280 => UInt64,
-	1792 => ComplexF64,
-), x)
+abstract type NiftiType end
 
-@memoize parse_datatype(x::String) = getindex(Dict(
-	"NIFTI_TYPE_BOOL" => Bool,
-	"NIFTI_TYPE_UINT8" => UInt8,
-	"NIFTI_TYPE_INT16" => Int16,
-	"NIFTI_TYPE_INT32" => Int32,
-	"NIFTI_TYPE_FLOAT32" => Float32,
-	"NIFTI_TYPE_COMPLEX64" => ComplexF32,
-	"NIFTI_TYPE_FLOAT64" => Float64,
-	"NIFTI_TYPE_RGB24" => UInt8,
-	"NIFTI_TYPE_INT8" => Int8,
-	"NIFTI_TYPE_UINT16" => UInt16,
-	"NIFTI_TYPE_UINT32" => UInt32,
-	"NIFTI_TYPE_INT64" => Int64,
-	"NIFTI_TYPE_UINT64" => UInt64,
-	"NIFTI_TYPE_COMPLEX128" => ComplexF64,
-), x)
+struct NiftiTypeBool <: NiftiType end
+struct NiftiTypeUInt8 <: NiftiType end
+struct NiftiTypeInt16 <: NiftiType end
+struct NiftiTypeInt32 <: NiftiType end
+struct NiftiTypeFloat32 <: NiftiType end
+struct NiftiTypeComplex32 <: NiftiType end
+struct NiftiTypeFloat64 <: NiftiType end
+struct NiftiTypeRGB24 <: NiftiType end
+struct NiftiTypeInt8 <: NiftiType end
+struct NiftiTypeUInt16 <: NiftiType end
+struct NiftiTypeUInt32 <: NiftiType end
+struct NiftiTypeInt64 <: NiftiType end
+struct NiftiTypeUInt64 <: NiftiType end
+struct NiftiTypeComplex64 <: NiftiType end
+struct NiftiTypeUnknown	<: NiftiType end
+
+const nifti_type_string_map = Bijection{String, DataType}(
+	"NIFTI_TYPE_BOOL" => NiftiTypeBool,
+	"NIFTI_TYPE_INT8" => NiftiTypeInt8,
+	"NIFTI_TYPE_INT16" => NiftiTypeInt16,
+	"NIFTI_TYPE_INT32" => NiftiTypeInt32,
+	"NIFTI_TYPE_FLOAT32" => NiftiTypeFloat32,
+	"NIFTI_TYPE_COMPLEX32" => NiftiTypeComplex32,
+	"NIFTI_TYPE_FLOAT64" => NiftiTypeFloat64,
+	"NIFTI_TYPE_INT8" => NiftiTypeInt8,
+	"NIFTI_TYPE_UINT16" => NiftiTypeUInt16,
+	"NIFTI_TYPE_UINT32" => NiftiTypeUInt32,
+	"NIFTI_TYPE_INT64" => NiftiTypeInt64,
+	"NIFTI_TYPE_UINT64" => NiftiTypeUInt64,
+	"NIFTI_TYPE_COMPLEX64" => NiftiTypeComplex64
+)
+
+const nifti_type_type_map = Bijection{DataType, DataType}(
+	NiftiTypeBool => Bool,
+	NiftiTypeInt8 => UInt8,
+	NiftiTypeInt16 => Int16,
+	NiftiTypeInt32 => Int32,
+	NiftiTypeFloat32 => Float32,
+	NiftiTypeComplex32 => ComplexF32,
+	NiftiTypeFloat64 => Float64,
+	NiftiTypeUInt8 => UInt8,
+	NiftiTypeUInt16 => UInt16,
+	NiftiTypeUInt32 => UInt32,
+	NiftiTypeInt64 => Int64,
+	NiftiTypeUInt64 => UInt64,
+	NiftiTypeComplex64 => ComplexF64
+)
+
+const nifti_type_code_map = Bijection{DataType, Int16}(
+	Bool => 1,
+	Int8 => 2,
+	Int16 => 4,
+	Int32 => 8,
+	Float32 => 16,
+	ComplexF32 => 32,
+	Float64 => 64,
+	UInt8 => 256,
+	UInt16 => 512,
+	UInt32 => 768,
+	Int64 => 1024,
+	UInt64 => 1280,
+	ComplexF64 => 1792
+)
+
+Base.convert(::Type{NiftiType}, s::AbstractString) =
+	nifti_type_string_map[s]()
+
+Base.convert(::Type{String}, dtype::NiftiType) =
+	nifti_type_string_map(typeof(dtype))
+
+Base.convert(::Type{<:Integer}, dtype::NiftiType) =
+	nifti_type_code_map[typeof(dtype)]
+
+
+
+
 
 
