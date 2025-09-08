@@ -4,8 +4,7 @@ using Bijections
 using Memoize
 
 include("typedefs.jl")
-export parse_intent, parse_brainstructure, parse_datatype
-
+include("conversion.jl")
 include("accessors.jl")
 export data, metadata, header
 
