@@ -3,7 +3,8 @@ module NiftiSpecs
 using Bijections
 using Memoize
 
-include("typedefs.jl")
+include("maps.jl")
+include("specs.jl")
 include("conversion.jl")
 include("accessors.jl")
 export data, metadata, header

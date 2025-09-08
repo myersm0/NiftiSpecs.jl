@@ -1,27 +1,58 @@
 
 abstract type NiftiSymbol{S} end
 
-
 struct NiftiIntent{S} <: NiftiSymbol{S} end
+prefix(::Type{NiftiIntent}) = "NIFTI_INTENT_"
+validate(::Type{NiftiIntent{S}}) where S = S in keys(intent_code_map)
 
-const intent_code_map = Bijection{Symbol, Int32}(
-	:NONE => 0, :CORREL => 2, :TTEST => 3, :FTEST => 4,
-	:ZSCORE => 5, :CHISQ => 6, :BETA => 7, :BINOM => 8,
-	:GAMMA => 9, :POISSON => 10, :NORMAL => 11, :FTEST_NONC => 12,
-	:CHISQ_NONC => 13, :LOGISTIC => 14, :LAPLACE => 15, :UNIFORM => 16,
-	:TTEST_NONC => 17, :WEIBULL => 18, :CHI => 19, :INVGAUSS => 20,
-	:EXTVAL => 21, :PVAL => 22, :LOGPVAL => 23, :LOG10PVAL => 24,
-	:ESTIMATE => 1001, :LABEL => 1002, :NEURONAME => 1003, :GENMATRIX => 1004,
-	:SYMMATRIX => 1005, :DISPVECT => 1006, :VECTOR => 1007, :POINTSET => 1008,
-	:TRIANGLE => 1009, :QUATERNION => 1010, :DIMLESS => 1011, :TIME_SERIES => 2001,
-	:NODE_INDEX => 2002, :RGB_VECTOR => 2003, :RGBA_VECTOR => 2004, :SHAPE => 2005,
-	:UNKNOWN => -1
-)
+struct CiftiStructure{S} <: NiftiSymbol{S} end
+prefix(::Type{CiftiStructure}) = "CIFTI_STRUCTURE_"
+validate(::Type{CiftiStructure{S}}) where S = S in brain_structures
 
-@memoize function NiftiIntent(s::AbstractString)
-	s = replace(s, r"^NIFTI_INTENT_" => "")
-	s in keys(intent_code_map) || error("Unknown intent: $s")
-	return NiftiIntent{s}()
+struct NiftiType{S} <: NiftiSymbol{S} end
+prefix(::Type{NiftiType}) = "NIFTI_TYPE_"
+validate(::Type{NiftiType{S}}) where S = S in keys(datatype_julia_map)
+
+struct AnatomicalStructurePrimary{S} <: NiftiSymbol{S} end
+prefix(::Type{AnatomicalStructurePrimary}) = "ANATOMICAL_STRUCTURE_PRIMARY_"
+validate(::Type{AnatomicalStructurePrimary{S}}) where S = S in structures_primary
+
+struct AnatomicalStructureSecondary{S} <: NiftiSymbol{S} end
+prefix(::Type{AnatomicalStructureSecondary}) = "ANATOMICAL_STRUCTURE_SECONDARY_"
+validate(::Type{AnatomicalStructureSecondary{S}}) where S = S in structures_secondary
+
+struct TopologicalType{S} <: NiftiSymbol{S} end
+prefix(::Type{TopologicalType}) = ""
+validate(::Type{TopologicalType{S}}) where S = S in topological_types
+
+struct EncodingType{S} <: NiftiSymbol{S} end
+prefix(::Type{EncodingType}) = ""
+validate(::Type{EncodingType{S}}) where S = S in encoding_types
+
+struct EndianType{S} <: NiftiSymbol{S} end
+prefix(::Type{EndianType}) = ""
+validate(::Type{EndianType{S}}) where S = S in endian_types
+
+struct IndexingOrder{S} <: NiftiSymbol{S} end
+prefix(::Type{IndexingOrder}) = ""
+validate(::Type{IndexingOrder{S}}) where S = S in indexing_orders
+
+struct CoordinateSystem{S} <: NiftiSymbol{S} end
+prefix(::Type{CoordinateSystem}) = ""
+validate(::Type{CoordinateSystem{S}}) where S = S in coordinate_systems
+
+struct GeometricType{S} <: NiftiSymbol{S} end
+prefix(::Type{GeometricType}) = ""
+validate(::Type{GeometricType{S}}) where S = S in geometric_types
+
+# generic constructor for all NiftiSymbol subtypes
+@generated function (::Type{T})(s::AbstractString) where T <: NiftiSymbol
+	quote
+		s_clean = replace(s, Regex("^$(prefix(T))") => "")
+		sym = Symbol(uppercase(s_clean))
+		validate($T{sym}) || error("Unknown value for $($T): $s")
+		return $(T){sym}()
+	end
 end
 
 @memoize function NiftiIntent(code::Integer)
@@ -29,81 +60,9 @@ end
 	return NiftiIntent{sym}()
 end
 
-
-struct CiftiStructure{S} <: NiftiSymbol{S} end
-
-const brain_structures = Set([
-	:CORTEX_LEFT, :CORTEX_RIGHT,
-	:ACCUMBENS_LEFT, :ACCUMBENS_RIGHT,
-	:AMYGDALA_LEFT, :AMYGDALA_RIGHT,
-	:BRAIN_STEM,
-	:CAUDATE_LEFT, :CAUDATE_RIGHT, 
-	:CEREBELLUM_LEFT, :CEREBELLUM_RIGHT,
-	:DIENCEPHALON_VENTRAL_LEFT, :DIENCEPHALON_VENTRAL_RIGHT,
-	:HIPPOCAMPUS_LEFT, :HIPPOCAMPUS_RIGHT,
-	:PALLIDUM_LEFT, :PALLIDUM_RIGHT,
-	:PUTAMEN_LEFT, :PUTAMEN_RIGHT,
-	:THALAMUS_LEFT, :THALAMUS_RIGHT,
-	:CORTEX, :CEREBELLUM,
-	:CEREBELLAR_WHITE_MATTER_LEFT, :CEREBELLAR_WHITE_MATTER_RIGHT,
-	:OTHER_WHITE_MATTER, :OTHER_GREY_MATTER,
-	:ALL_WHITE_MATTER, :ALL_GREY_MATTER,
-	:OTHER
-])
-
-@memoize function CiftiStructure(s::AbstractString)
-	s = replace(s, r"^CIFTI_STRUCTURE_" => "")
-	s in brain_structures || error("Unknown brain structure: $s")
-	return CiftiStructure{s}()
-end
-
-
-struct NiftiType{S} <: NiftiSymbol{S} end
-
-const datatype_julia_map = Bijection{Symbol, Type}(
-	:BOOL => Bool,
-	:UINT8 => UInt8,
-	:INT16 => Int16,
-	:INT32 => Int32,
-	:FLOAT32 => Float32,
-	:COMPLEX64 => ComplexF32,
-	:FLOAT64 => Float64,
-	:RGB24 => Nothing,  # special case
-	:INT8 => Int8,
-	:UINT16 => UInt16,
-	:UINT32 => UInt32,
-	:INT64 => Int64,
-	:UINT64 => UInt64,
-	:COMPLEX128 => ComplexF64,
-	:UNKNOWN => Nothing
-)
-
-const datatype_code_map = Bijection{Symbol, Int16}(
-	:BOOL => 1,
-	:UINT8 => 2,
-	:INT16 => 4,
-	:INT32 => 8,
-	:FLOAT32 => 16,
-	:COMPLEX64 => 32,
-	:FLOAT64 => 64,
-	:RGB24 => 128,
-	:INT8 => 256,
-	:UINT16 => 512,
-	:UINT32 => 768,
-	:INT64 => 1024,
-	:UINT64 => 1280,
-	:COMPLEX128 => 1792
-)
-
-@memoize function NiftiType(s::AbstractString)
-	s = replace(s, r"^NIFTI_TYPE_" => "")
-	s in keys(datatype_julia_map) || error("Unknown data type: $s")
-	NiftiType{s}()
-end
-
 @memoize function NiftiType(code::Integer)
 	sym = get(inverse(datatype_code_map), Int16(code), :UNKNOWN)
-	NiftiType{sym}()
+	return NiftiType{sym}()
 end
 
 
