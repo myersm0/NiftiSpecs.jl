@@ -81,6 +81,7 @@ const structures_primary = Set([
 	:HippocampusLeft, :HippocampusRight
 ])
 
+# note: what about MidLayer, which I see in all example .gii files
 const structures_secondary = Set([
 	:GrayWhite, :Pial, :MidThickness
 ])
@@ -101,16 +102,19 @@ const indexing_orders = Set([
 	:RowMajorOrder, :ColumMajorOrder
 ])
 
+
+# NIFTI_XFORM_
 const coordinate_systems = Set([
-	:NIFTI_XFORM_UNKNOWN,
-	:NIFTI_XFORM_SCANNER_ANAT,
-	:NIFTI_XFORM_ALIGNED_ANAT,
-	:NIFTI_XFORM_TALAIRACH,
-	:NIFTI_XFORM_MNI_152
+	:UNKNOWN,
+	:SCANNER_ANAT,
+	:ALIGNED_ANAT,
+	:TALAIRACH,
+	:MNI_152
 ])
 
 const geometric_types = Set([
-	:Anatomical, :Inflated, :Flat, :Hull, :Pial, :White
+	:Reconstruction, :Anatomical, :Inflated, :VeryInflated, 
+	:Spherical, :SemiSpherical, :Ellipsoid, :Flat, :Hull
 ])
 
 

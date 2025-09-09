@@ -1,52 +1,52 @@
 
-abstract type NiftiSymbol{S} end
+abstract type NiftiConstant{S} end
 
-struct NiftiIntent{S} <: NiftiSymbol{S} end
+struct NiftiIntent{S} <: NiftiConstant{S} end
 prefix(::Type{NiftiIntent}) = "NIFTI_INTENT_"
 validate(::Type{NiftiIntent{S}}) where S = S in keys(intent_code_map)
 
-struct CiftiStructure{S} <: NiftiSymbol{S} end
+struct CiftiStructure{S} <: NiftiConstant{S} end
 prefix(::Type{CiftiStructure}) = "CIFTI_STRUCTURE_"
 validate(::Type{CiftiStructure{S}}) where S = S in brain_structures
 
-struct NiftiType{S} <: NiftiSymbol{S} end
+struct NiftiType{S} <: NiftiConstant{S} end
 prefix(::Type{NiftiType}) = "NIFTI_TYPE_"
 validate(::Type{NiftiType{S}}) where S = S in keys(datatype_julia_map)
 
-struct AnatomicalStructurePrimary{S} <: NiftiSymbol{S} end
+struct AnatomicalStructurePrimary{S} <: NiftiConstant{S} end
 prefix(::Type{AnatomicalStructurePrimary}) = "ANATOMICAL_STRUCTURE_PRIMARY_"
 validate(::Type{AnatomicalStructurePrimary{S}}) where S = S in structures_primary
 
-struct AnatomicalStructureSecondary{S} <: NiftiSymbol{S} end
+struct AnatomicalStructureSecondary{S} <: NiftiConstant{S} end
 prefix(::Type{AnatomicalStructureSecondary}) = "ANATOMICAL_STRUCTURE_SECONDARY_"
 validate(::Type{AnatomicalStructureSecondary{S}}) where S = S in structures_secondary
 
-struct TopologicalType{S} <: NiftiSymbol{S} end
+struct TopologicalType{S} <: NiftiConstant{S} end
 prefix(::Type{TopologicalType}) = ""
 validate(::Type{TopologicalType{S}}) where S = S in topological_types
 
-struct EncodingType{S} <: NiftiSymbol{S} end
+struct EncodingType{S} <: NiftiConstant{S} end
 prefix(::Type{EncodingType}) = ""
 validate(::Type{EncodingType{S}}) where S = S in encoding_types
 
-struct EndianType{S} <: NiftiSymbol{S} end
-prefix(::Type{EndianType}) = ""
-validate(::Type{EndianType{S}}) where S = S in endian_types
+struct Endianness{S} <: NiftiConstant{S} end
+prefix(::Type{Endianness}) = ""
+validate(::Type{Endianness{S}}) where S = S in endian_types
 
-struct IndexingOrder{S} <: NiftiSymbol{S} end
+struct IndexingOrder{S} <: NiftiConstant{S} end
 prefix(::Type{IndexingOrder}) = ""
 validate(::Type{IndexingOrder{S}}) where S = S in indexing_orders
 
-struct CoordinateSystem{S} <: NiftiSymbol{S} end
+struct CoordinateSystem{S} <: NiftiConstant{S} end
 prefix(::Type{CoordinateSystem}) = ""
 validate(::Type{CoordinateSystem{S}}) where S = S in coordinate_systems
 
-struct GeometricType{S} <: NiftiSymbol{S} end
+struct GeometricType{S} <: NiftiConstant{S} end
 prefix(::Type{GeometricType}) = ""
 validate(::Type{GeometricType{S}}) where S = S in geometric_types
 
-# generic constructor for all NiftiSymbol subtypes
-@generated function (::Type{T})(s::AbstractString) where T <: NiftiSymbol
+# generic constructor for all NiftiConstant subtypes
+@generated function (::Type{T})(s::AbstractString) where T <: NiftiConstant
 	quote
 		s_clean = replace(s, Regex("^$(prefix(T))") => "")
 		sym = Symbol(uppercase(s_clean))
