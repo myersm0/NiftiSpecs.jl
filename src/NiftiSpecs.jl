@@ -1,10 +1,10 @@
 
 module NiftiSpecs
 
-include("Common/src/Common.jl")
-include("Nifti/src/Nifti.jl")
-include("Cifti/src/Cifti.jl")
-#include("Gifti/src/Gifti.jl")
+include("Common/Common.jl")
+include("Nifti/Nifti.jl")
+include("Cifti/Cifti.jl")
+#include("Gifti/Gifti.jl")
 
 using .Common
 using .Nifti

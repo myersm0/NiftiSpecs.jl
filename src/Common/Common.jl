@@ -9,7 +9,7 @@ include("constants.jl")
 export NiftiConstant, NiftiIntent, CiftiStructure, NiftiType
 export AnatomicalStructurePrimary, AnatomicalStructureSecondary
 export EncodingType, Endianness, IndexingOrder
-export CoordinateSystem, GeometricType
+export CoordinateSystem, GeometricType, TopologicalType
 
 include("conversion.jl")
 include("headers.jl")

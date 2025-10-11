@@ -134,14 +134,14 @@ using NiftiSpecs.Common: validate
 		@test_throws ErrorException EncodingType("InvalidEncoding")
 	end
 
-	@testset "EndianType" begin
-		temp = EndianType("LittleEndian")
-		@test temp isa EndianType{:LittleEndian}
+	@testset "Endianness" begin
+		temp = Endianness("LittleEndian")
+		@test temp isa Endianness{:LittleEndian}
 		@test convert(Symbol, temp) == :LittleEndian
 		
-		@test EndianType("BigEndian") isa EndianType{:BigEndian}
+		@test Endianness("BigEndian") isa Endianness{:BigEndian}
 		
-		@test_throws ErrorException EndianType("MiddleEndian")
+		@test_throws ErrorException Endianness("MiddleEndian")
 	end
 
 	@testset "IndexingOrder" begin
