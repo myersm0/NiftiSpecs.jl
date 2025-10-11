@@ -49,7 +49,7 @@ validate(::Type{GeometricType{S}}) where S = S in geometric_types
 @generated function (::Type{T})(s::AbstractString) where T <: NiftiConstant
 	quote
 		s_clean = replace(s, Regex("^$(prefix(T))") => "")
-		sym = Symbol(uppercase(s_clean))
+		sym = Symbol(s_clean)
 		validate($T{sym}) || error("Unknown value for $($T): $s")
 		return $(T){sym}()
 	end
