@@ -1,15 +1,17 @@
 
 module NiftiSpecs
 
-include("Common/Common.jl")
-include("Nifti/Nifti.jl")
-include("Cifti/Cifti.jl")
-include("Gifti/Gifti.jl")
+include("Common/src/Common.jl")
+include("Nifti/src/Nifti.jl")
+include("Cifti/src/Cifti.jl")
+#include("Gifti/src/Gifti.jl")
 
 using .Common
 using .Nifti
 using .Cifti
-using .Gifti
+#using .Gifti
+
+export data, metadata, header
 
 end
 
