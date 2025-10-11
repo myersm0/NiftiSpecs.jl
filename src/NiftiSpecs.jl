@@ -1,21 +1,17 @@
+
 module NiftiSpecs
 
-using Bijections
-using Memoize
+include("Common/Common.jl")
+include("Nifti/Nifti.jl")
+include("Cifti/Cifti.jl")
+include("Gifti/Gifti.jl")
 
-include("maps.jl")
-
-include("constants.jl")
-export NiftiConstant, NiftiIntent, CiftiStructure, NiftiType
-export AnatomicalStructurePrimary, AnatomicalStructureSecondary
-export EncodingType, Endianness, IndexingOrder
-export CoordinateSystem, GeometricType
-
-include("conversion.jl")
-include("headers.jl")
-include("filetypes.jl")
-
-include("accessors.jl")
-export data, metadata, header
+using .Common
+using .Nifti
+using .Cifti
+using .Gifti
 
 end
+
+
+
