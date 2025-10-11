@@ -97,7 +97,7 @@ const endian_types = Set([
 ])
 
 const indexing_orders = Set([
-	:RowMajorOrder, :ColumMajorOrder
+	:RowMajorOrder, :ColumnMajorOrder
 ])
 
 # NIFTI_XFORM_
