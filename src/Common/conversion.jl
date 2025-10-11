@@ -8,9 +8,7 @@ Base.convert(::Type{Int32}, ::NiftiIntent{S}) where S =
 Base.convert(::Type{T}, i::NiftiIntent) where T <: Integer =
 	T(convert(Int32, i))
 
-Base.convert(::Type{Symbol}, ::CiftiStructure{S}) where S = S
-
-Base.convert(::Type{Symbol}, ::NiftiType{S}) where S = S
+Base.convert(::Type{Symbol}, ::NiftiConstant{S}) where S = S
 
 Base.convert(::Type{Type}, ::NiftiType{S}) where S = 
 	get(datatype_julia_map, S, Nothing)

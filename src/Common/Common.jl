@@ -18,4 +18,8 @@ include("filetypes.jl")
 include("accessors.jl")
 export data, metadata, header
 
+# compile-time generation of all specification-defined strings
+# and their mappings to types
+include("generators.jl")
+
 end
