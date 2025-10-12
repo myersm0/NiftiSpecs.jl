@@ -1,49 +1,60 @@
 
 abstract type NiftiConstant{S} end
 
+function domain(::Type{T}) where T <: NiftiConstant end
+
+function prefix(::Type{T}) where T <: NiftiConstant 
+	return ""
+end
+
+function validate(::Type{T}) where {S, T <: NiftiConstant{S}}
+	return S in domain(T)
+end
+
+function extensible(::Type{T}) where T <: NiftiConstant
+	return false
+end
+
 struct NiftiIntent{S} <: NiftiConstant{S} end
 prefix(::Type{NiftiIntent}) = "NIFTI_INTENT_"
-validate(::Type{NiftiIntent{S}}) where S = S in keys(intent_code_map)
-
-struct CiftiStructure{S} <: NiftiConstant{S} end
-prefix(::Type{CiftiStructure}) = "CIFTI_STRUCTURE_"
-validate(::Type{CiftiStructure{S}}) where S = S in brain_structures
+domain(::Type{NiftiIntent}) = keys(intent_code_map)
 
 struct NiftiType{S} <: NiftiConstant{S} end
 prefix(::Type{NiftiType}) = "NIFTI_TYPE_"
-validate(::Type{NiftiType{S}}) where S = S in keys(datatype_julia_map)
+domain(::Type{NiftiType}) = keys(datatype_julia_map)
+
+struct CiftiStructure{S} <: NiftiConstant{S} end
+prefix(::Type{CiftiStructure}) = "CIFTI_STRUCTURE_"
+domain(::Type{CiftiStructure}) = brain_structures
 
 struct AnatomicalStructurePrimary{S} <: NiftiConstant{S} end
 prefix(::Type{AnatomicalStructurePrimary}) = "ANATOMICAL_STRUCTURE_PRIMARY_"
-validate(::Type{AnatomicalStructurePrimary{S}}) where S = S in structures_primary
+domain(::Type{AnatomicalStructurePrimary}) = structures_primary
 
 struct AnatomicalStructureSecondary{S} <: NiftiConstant{S} end
 prefix(::Type{AnatomicalStructureSecondary}) = "ANATOMICAL_STRUCTURE_SECONDARY_"
-validate(::Type{AnatomicalStructureSecondary{S}}) where S = S in structures_secondary
-
-struct TopologicalType{S} <: NiftiConstant{S} end
-prefix(::Type{TopologicalType}) = ""
-validate(::Type{TopologicalType{S}}) where S = S in topological_types
+domain(::Type{AnatomicalStructureSecondary}) = structures_secondary
 
 struct EncodingType{S} <: NiftiConstant{S} end
-prefix(::Type{EncodingType}) = ""
-validate(::Type{EncodingType{S}}) where S = S in encoding_types
+domain(::Type{EncodingType}) = encoding_types
 
 struct Endianness{S} <: NiftiConstant{S} end
-prefix(::Type{Endianness}) = ""
-validate(::Type{Endianness{S}}) where S = S in endian_types
+domain(::Type{Endianness}) = endian_types
 
 struct IndexingOrder{S} <: NiftiConstant{S} end
-prefix(::Type{IndexingOrder}) = ""
-validate(::Type{IndexingOrder{S}}) where S = S in indexing_orders
+domain(::Type{IndexingOrder}) = indexing_orders
+
+struct TopologicalType{S} <: NiftiConstant{S} end
+domain(::Type{TopologicalType}) = topological_types
+extensible(::Type{TopologicalType}) = true
 
 struct CoordinateSystem{S} <: NiftiConstant{S} end
-prefix(::Type{CoordinateSystem}) = ""
-validate(::Type{CoordinateSystem{S}}) where S = S in coordinate_systems
+domain(::Type{CoordinateSystem}) = coordinate_systems
+extensible(::Type{CoordinateSystem}) = true
 
 struct GeometricType{S} <: NiftiConstant{S} end
-prefix(::Type{GeometricType}) = ""
-validate(::Type{GeometricType{S}}) where S = S in geometric_types
+domain(::Type{GeometricType}) = geometric_types
+extensible(::Type{GeometricType}) = true
 
 # generic constructor for all NiftiConstant subtypes
 @generated function (::Type{T})(s::AbstractString) where T <: NiftiConstant

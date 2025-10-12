@@ -1,18 +1,9 @@
 
-function generate_constructors(T::Type, value_source, prefix_str::String="")
+function generate_constructors(T::Type)
 	# get the base type name without parameters
-	type_name = if T isa UnionAll
-		T.body.name.name
-	else
-		nameof(T)
-	end
-	
-	# collect all values
-	values = if isa(value_source, Bijection)
-		collect(keys(value_source))
-	else
-		collect(value_source)
-	end
+	type_name = T isa UnionAll ? T.body.name.name : nameof(T)
+	values = domain(T)
+	prefix_str = prefix(T)
 	
 	# generate Val methods
 	for sym in values
@@ -39,14 +30,20 @@ function generate_constructors(T::Type, value_source, prefix_str::String="")
 	# build the dispatcher WITHOUT uppercase, WITH pre-computed symbols
 	if_expr = :(error("Unknown value: ", s))
 	
-	for sym in reverse(values)
+	if extensible(T)
+		if_expr = quote
+			unknown_sym = Symbol("UNKNOWN_", s)
+			return $type_name{unknown_sym}()
+		end
+	else
+		if_expr = :(error("unknown value: ", s))
+	end
+
+	for sym in reverse(collect(values))
 		sym_str = string(sym)
 		full_str = prefix_str * sym_str
-		
-		# pre-compute the symbols
 		full_sym = Symbol(full_str)
 		short_sym = Symbol(sym_str)
-		
 		if !isempty(prefix_str)
 			# check exact string, use pre-computed symbol
 			if_expr = :(if s === $full_str
@@ -65,10 +62,9 @@ function generate_constructors(T::Type, value_source, prefix_str::String="")
 	
 	# also check without prefix
 	if !isempty(prefix_str)
-		for sym in reverse(values)
+		for sym in reverse(collect(values))
 			sym_str = string(sym)
 			short_sym = Symbol(sym_str)
-			
 			if_expr = :(if s === $sym_str
 				return $type_name(Val{$(QuoteNode(short_sym))}())
 			else
@@ -77,41 +73,40 @@ function generate_constructors(T::Type, value_source, prefix_str::String="")
 		end
 	end
 	
-	 # create the function (no allocations)
 	@eval @inline function $type_name(s::AbstractString)
 		$if_expr
 	end
 end
 
 # apply to all types
-generate_constructors(NiftiIntent, intent_code_map, "NIFTI_INTENT_")
-generate_constructors(NiftiType, datatype_code_map, "NIFTI_TYPE_")
-generate_constructors(CiftiStructure, brain_structures, "CIFTI_STRUCTURE_")
-generate_constructors(AnatomicalStructurePrimary, structures_primary, "ANATOMICAL_STRUCTURE_PRIMARY_")
-generate_constructors(AnatomicalStructureSecondary, structures_secondary, "ANATOMICAL_STRUCTURE_SECONDARY_")
-generate_constructors(TopologicalType, topological_types, "")
-generate_constructors(EncodingType, encoding_types, "")
-generate_constructors(Endianness, endian_types, "")
-generate_constructors(IndexingOrder, indexing_orders, "")
-generate_constructors(CoordinateSystem, coordinate_systems, "")
-generate_constructors(GeometricType, geometric_types, "")
+generate_constructors(NiftiIntent)
+generate_constructors(NiftiType)
+generate_constructors(CiftiStructure)
+generate_constructors(AnatomicalStructurePrimary)
+generate_constructors(AnatomicalStructureSecondary)
+generate_constructors(TopologicalType)
+generate_constructors(EncodingType)
+generate_constructors(Endianness)
+generate_constructors(IndexingOrder)
+generate_constructors(CoordinateSystem)
+generate_constructors(GeometricType)
 
 # generate integer constructors where applicable
 function generate_integer_constructor(T::Type, code_map::Bijection{Symbol, <:Integer})
-	type_name = if T isa UnionAll
-		T.body.name.name
-	else
-		nameof(T)
-	end
+	type_name = T isa UnionAll ? T.body.name.name : nameof(T)
 	
 	# build the if-else chain from inside out
-	if_expr = quote
-		sym = get(inverse($code_map), typeof(x)(x), :UNKNOWN)
-		if sym == :UNKNOWN
-			error("Unknown code for $($string(type_name)): ", x)
-		else
-			return $type_name{sym}()
+	if extensible(T)
+		if_expr = quote
+			sym = get(inverse($code_map), typeof(x)(x), :UNKNOWN)
+			if sym == :UNKNOWN
+				error("unknown code for $($string(type_name)): ", x)
+			else
+				return $type_name{sym}()
+			end
 		end
+	else
+		if_expr = :(error("unknown code for $($string($type_name)): ", x))
 	end
 	
 	# build from the end backwards
